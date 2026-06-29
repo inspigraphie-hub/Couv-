@@ -108,6 +108,7 @@
         min-height: calc(100vh - 138px);
         align-content: start;
         justify-items: center;
+        perspective: 900px;
       }
 
       .day-label {
@@ -138,6 +139,17 @@
         position: relative;
         z-index: 3;
         filter: drop-shadow(0 28px 22px rgba(112, 58, 20, 0.22));
+        animation: eggFloat 4.2s ease-in-out infinite;
+        transform-origin: 50% 82%;
+      }
+
+      @keyframes eggFloat {
+        0%, 100% { transform: translateY(0) rotate(-0.4deg) scale(1); }
+        50% { transform: translateY(-8px) rotate(0.45deg) scale(1.012); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .egg-wrap { animation: none; }
       }
 
       .egg {
@@ -157,16 +169,7 @@
       }
 
       .egg::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background-image:
-          radial-gradient(circle, rgba(53, 22, 8, .75) 0 1.1px, transparent 1.5px),
-          radial-gradient(circle, rgba(91, 41, 16, .54) 0 1px, transparent 1.4px);
-        background-size: 17px 19px, 23px 29px;
-        background-position: 3px 6px, 11px 12px;
-        opacity: .62;
-        mix-blend-mode: multiply;
+        content: none;
       }
 
       .egg::after {
