@@ -143,6 +143,24 @@
         transform-origin: 50% 82%;
       }
 
+      .egg-image {
+        display: none;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        position: absolute;
+        inset: 0;
+      }
+
+      .egg-wrap.has-stage-image .egg-image {
+        display: block;
+      }
+
+      .egg-wrap.has-stage-image .egg,
+      .egg-wrap.has-stage-image .cracks {
+        display: none;
+      }
+
       @keyframes eggFloat {
         0%, 100% { transform: translateY(0) rotate(-0.4deg) scale(1); }
         50% { transform: translateY(-8px) rotate(0.45deg) scale(1.012); }
@@ -501,6 +519,7 @@
         <div class="day-label">JOUR</div>
         <div class="day-number" id="dayNumber">1</div>
         <div class="egg-wrap" id="eggWrap" aria-label="Etat visuel de l'oeuf">
+          <img class="egg-image" id="eggImage" src="" alt="" />
           <div class="egg"></div>
           <svg class="cracks soft" viewBox="0 0 230 300" aria-hidden="true">
             <path d="M111 35 99 57l15 20-18 25 13 24" />
@@ -575,6 +594,7 @@
 
       const START = new Date("2026-06-27T20:00:00+02:00");
       const TOTAL_DAYS = 21;
+      const PREVIEW_DAY = null;
       const END = new Date(START.getTime() + TOTAL_DAYS * 24 * 60 * 60 * 1000);
       const STORAGE_KEY = "couvaisonEntries";
       const state = computeState(new Date());
@@ -618,6 +638,14 @@
       ];
 
       function computeState(now) {
+        if (PREVIEW_DAY) {
+          const day = Math.min(TOTAL_DAYS, Math.max(1, PREVIEW_DAY));
+          return {
+            day,
+            progress: Math.min(100, (day / TOTAL_DAYS) * 100),
+            daysLeft: Math.max(0, TOTAL_DAYS - day)
+          };
+        }
         const startDate = new Date(START.getFullYear(), START.getMonth(), START.getDate());
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const calendarDays = Math.floor((today - startDate) / 86400000) + 1;
@@ -645,9 +673,31 @@
 
       function renderEgg(day) {
         const wrap = document.getElementById("eggWrap");
-        wrap.classList.toggle("stage-soft", day >= 8 && day < 14);
-        wrap.classList.toggle("stage-mid", day >= 14 && day < 19);
-        wrap.classList.toggle("stage-strong", day >= 19);
+        const image = document.getElementById("eggImage");
+        const stageImage = getEggImage(day);
+
+        wrap.classList.toggle("has-stage-image", Boolean(stageImage));
+        wrap.classList.toggle("stage-soft", !stageImage && day >= 8 && day < 14);
+        wrap.classList.toggle("stage-mid", !stageImage && day >= 14 && day < 19);
+        wrap.classList.toggle("stage-strong", !stageImage && day >= 19);
+
+        if (stageImage) {
+          image.src = stageImage.src;
+          image.alt = stageImage.alt;
+        } else {
+          image.removeAttribute("src");
+          image.alt = "";
+        }
+      }
+
+      function getEggImage(day) {
+        if (day >= 21) return { src: "jour21.png", alt: "Poussin completement sorti" };
+        if (day >= 20) return { src: "jour20.png", alt: "Poussin presque sorti de l'oeuf" };
+        if (day >= 19) return { src: "jour19.png", alt: "Grosse fissure avec poussin visible" };
+        if (day >= 18) return { src: "jour18.png", alt: "Bec du poussin visible dans l'oeuf" };
+        if (day >= 15) return { src: "jour16_16_17.png", alt: "Oeuf avec plusieurs fissures" };
+        if (day >= 10) return { src: "jour10_11_12_13_14.png", alt: "Oeuf avec microfissure" };
+        return null;
       }
 
       function renderMilestones() {
